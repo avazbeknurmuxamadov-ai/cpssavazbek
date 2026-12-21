@@ -1,0 +1,2384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#065f46" />
+    <title>AAOIFI CPSS Studio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #f8fafc;
+        --card: white;
+        --ink: #162a31;
+        --muted: #586b77;
+        --line: #dae3e6;
+        --green: #065f46;
+        --wash: #e8f5ef;
+        --red: #9d3848;
+        --amber: #916011;
+        --shadow: 0 5px 20px #102f3010;
+        --on: white;
+        color-scheme: light;
+      }
+      :root.dark {
+        --bg: #0b1120;
+        --card: #1e293b;
+        --ink: #f1f5f9;
+        --muted: #b6c5d4;
+        --line: #39485d;
+        --green: #10b981;
+        --wash: #123e39;
+        --red: #ffa3ad;
+        --amber: #efc477;
+        --shadow: 0 5px 22px #0002;
+        --on: #051f1a;
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.6 system-ui,
+          -apple-system,
+          Inter,
+          sans-serif;
+        overflow-wrap: anywhere;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        min-height: 44px;
+        padding: 9px 15px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.18s,
+          filter 0.18s;
+      }
+      button:hover:not(:disabled),
+      .btn:hover {
+        border-color: var(--green);
+        filter: brightness(0.97);
+      }
+      button:active {
+        transform: scale(0.985);
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #28a48188;
+        outline-offset: 2px;
+      }
+      .primary {
+        background: var(--green);
+        color: var(--on);
+        border-color: transparent;
+      }
+      .icon {
+        padding: 0;
+        width: 44px;
+        flex: none;
+      }
+      svg.i {
+        width: 19px;
+        height: 19px;
+        flex: none;
+        vertical-align: middle;
+      }
+      .row,
+      .between,
+      nav,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .between,
+      nav {
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 720;
+        letter-spacing: -0.6px;
+        gap: 10px;
+        flex-wrap: nowrap;
+      }
+      .brand svg {
+        width: 38px;
+        color: var(--green);
+      }
+      header {
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+      nav,
+      main {
+        width: min(1140px, 92%);
+        margin: auto;
+      }
+      nav {
+        padding: 16px 0;
+      }
+      main {
+        padding: 32px 0 64px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        line-height: 1.35;
+      }
+      h1 {
+        font-size: clamp(25px, 4vw, 32px);
+        letter-spacing: -1px;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.6px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      small,
+      .small {
+        font-size: 13px;
+      }
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      .good {
+        color: var(--green);
+      }
+      .bad {
+        color: var(--red);
+      }
+      .gold {
+        color: var(--amber);
+      }
+      .panel,
+      dialog {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+      .login {
+        background:
+          radial-gradient(ellipse at center, var(--bg) 20%, transparent 75%),
+          linear-gradient(125deg, var(--wash), var(--bg) 52%, var(--wash));
+        min-height: 100svh;
+      }
+      .login header {
+        background: transparent;
+        border: 0;
+        position: absolute;
+        width: 100%;
+        z-index: 1;
+      }
+      .login nav {
+        width: 93%;
+        padding: 24px 0;
+      }
+      .login main {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 90px 0 48px;
+        position: relative;
+      }
+      #pattern {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        color: var(--green);
+        opacity: 0.082;
+        mask-image: linear-gradient(100deg, black, transparent 38% 62%, black);
+        pointer-events: none;
+      }
+      body:not(.login) #pattern {
+        display: none;
+      }
+      .access {
+        width: min(448px, 100%);
+        text-align: center;
+      }
+      .access article {
+        background: var(--card);
+        padding: 0;
+        overflow: hidden;
+        border-radius: 23px;
+        box-shadow:
+          0 20px 65px #0a46381a,
+          0 3px 10px #0a463808;
+        border: none;
+      }
+      .landscape {
+        width: 100%;
+        display: block;
+      }
+      form {
+        display: grid;
+        gap: 17px;
+      }
+      #signin {
+        padding: 27px 36px 33px;
+        text-align: left;
+      }
+      #signin h1 {
+        text-align: center;
+        font-size: 29px;
+      }
+      #signin p {
+        font-size: 14px;
+        text-align: center;
+        margin: 6px 0 7px;
+      }
+      label,
+      .label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .field {
+        position: relative;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+      }
+      .field > svg {
+        position: absolute;
+        left: 15px;
+        color: var(--muted);
+      }
+      input:not([type='checkbox']),
+      textarea,
+      select {
+        background: var(--card);
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 11px 13px;
+        font-size: 16px;
+        font-weight: 400;
+        min-width: 0;
+      }
+      .field input:not([type='checkbox']) {
+        height: 49px;
+        padding: 0 49px 0 44px;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: var(--muted);
+        opacity: 0.79;
+        font-size: 14px;
+      }
+      .field button {
+        position: absolute;
+        right: 3px;
+        border: 0;
+        color: var(--muted);
+        background: none;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 450;
+        cursor: pointer;
+        min-height: 30px;
+      }
+      input[type='checkbox'] {
+        width: 17px;
+        height: 17px;
+        accent-color: var(--green);
+        margin: 0;
+      }
+      .wide {
+        width: 100%;
+        min-height: 49px;
+        font-size: 16px;
+      }
+      .access footer {
+        margin-top: 21px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      footer svg.i {
+        width: 15px;
+        margin: -2px 4px 0 0;
+      }
+      .error {
+        color: var(--red);
+        font-size: 14px;
+        white-space: pre-line;
+      }
+      .error:empty {
+        display: none;
+      }
+      .hero {
+        background: #073e37;
+        color: white;
+        border-radius: 19px;
+        overflow: hidden;
+        position: relative;
+        padding: 30px;
+        isolation: isolate;
+      }
+      .hero .landscape {
+        position: absolute;
+        right: 0;
+        top: 0;
+        height: 100%;
+        width: 55%;
+        max-width: 480px;
+        z-index: -1;
+        mask-image: linear-gradient(90deg, transparent, black 43%);
+      }
+      .hero p {
+        max-width: 55%;
+        margin-top: 8px;
+        color: #dcf4ec;
+      }
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #efd398;
+        margin-bottom: 9px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin: 20px 0 32px;
+      }
+      .kpi {
+        padding: 19px;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .kpi strong {
+        font-size: 30px;
+        line-height: 1.2;
+      }
+      .kpi .between {
+        width: 100%;
+      }
+      .kpi button {
+        font-size: 13px;
+        color: var(--red);
+        min-height: 40px;
+        padding: 7px 11px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 7px;
+        background: var(--wash);
+        color: var(--green);
+        padding: 4px 10px;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .pill.gold {
+        color: var(--amber);
+        background: color-mix(in srgb, var(--amber) 10%, transparent);
+      }
+      .standard {
+        display: block;
+        text-align: left;
+        font-weight: 400;
+        padding: 20px;
+        min-width: 0;
+      }
+      .standard h3 {
+        margin: 14px 0 6px;
+      }
+      .track {
+        height: 6px;
+        border-radius: 10px;
+        background: var(--line);
+        overflow: hidden;
+        margin: 13px 0;
+      }
+      .track div {
+        background: var(--green);
+        height: 100%;
+      }
+      .narrow {
+        max-width: 760px;
+        margin: auto;
+      }
+      .stack {
+        display: grid;
+        gap: 19px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .plain {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        color: var(--green);
+      }
+      .choices {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .choices button {
+        flex: 1;
+        padding: 9px;
+        font-weight: 500;
+      }
+      button[aria-pressed='true'],
+      .selected {
+        border-color: var(--green);
+        background: var(--wash);
+        color: var(--green);
+      }
+      .empty {
+        text-align: center;
+        padding: 22px 10px;
+        background: var(--wash);
+        border-radius: 13px;
+      }
+      .empty p {
+        margin: 7px 0 16px;
+      }
+      dialog {
+        color: var(--ink);
+        width: min(550px, 94%);
+        max-height: 90dvh;
+      }
+      dialog::backdrop {
+        background: #051a27aa;
+        backdrop-filter: blur(4px);
+      }
+      textarea {
+        font: 14px/1.6 monospace;
+        resize: vertical;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--green);
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+        background: var(--bg);
+        padding: 12px;
+      }
+      #toast {
+        position: fixed;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--card);
+        padding: 12px 20px;
+        border-radius: 12px;
+        z-index: 3;
+        width: max-content;
+        max-width: 90%;
+      }
+      #toast:empty {
+        display: none;
+      }
+      .prompt {
+        font-size: 18px;
+        line-height: 1.6;
+        font-weight: 600;
+      }
+      .copy {
+        white-space: pre-wrap;
+        display: block;
+      }
+      .copy + .copy {
+        border-top: 1px solid var(--line);
+        margin-top: 7px;
+        padding-top: 7px;
+      }
+      .answer {
+        display: flex;
+        width: 100%;
+        text-align: left;
+        justify-content: flex-start;
+        padding: 14px;
+        gap: 14px;
+        font-size: 16px;
+        font-weight: 450;
+        line-height: 1.6;
+      }
+      .answer b {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        width: 35px;
+        line-height: 33px;
+        text-align: center;
+        flex: none;
+      }
+      .answer:disabled {
+        opacity: 1;
+      }
+      .right {
+        border-color: var(--green);
+        background: var(--wash);
+      }
+      .wrong {
+        border-color: var(--red);
+        background: color-mix(in srgb, var(--red) 8%, var(--card));
+      }
+      .drawer {
+        background: var(--bg);
+        padding: 18px;
+        border-radius: 12px;
+        animation: show 0.26s ease-out;
+        gap: 12px;
+      }
+      @keyframes show {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      .dock {
+        position: sticky;
+        bottom: 0;
+        background: var(--bg);
+        padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        z-index: 1;
+      }
+      #clock {
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+      }
+      @media (max-width: 860px) {
+        .grid:not(.metrics) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .tools span {
+          display: none;
+        }
+        .tools button {
+          width: 44px;
+          padding: 0;
+        }
+        .metrics {
+          gap: 9px;
+        }
+        .kpi {
+          padding: 13px;
+        }
+        .hero p {
+          max-width: 65%;
+        }
+      }
+      @media (max-width: 600px) {
+        .login nav,
+        nav {
+          padding: 14px 0;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 7px;
+        }
+        .brand svg {
+          width: 32px;
+        }
+        .login main {
+          padding: 80px 0 24px;
+        }
+        #signin {
+          padding: 22px 22px 26px;
+          gap: 14px;
+        }
+        #signin h1 {
+          font-size: 26px;
+        }
+        #signin p {
+          font-size: 13px;
+        }
+        .access footer {
+          margin-top: 15px;
+        }
+        main {
+          padding: 19px 0 38px;
+        }
+        .panel,
+        dialog {
+          padding: 16px;
+        }
+        .hero {
+          padding: 20px 17px 88px;
+        }
+        .hero p {
+          font-size: 14px;
+          max-width: 100%;
+        }
+        .hero .landscape {
+          width: 100%;
+          height: 130px;
+          bottom: 0;
+          top: auto;
+          mask-image: linear-gradient(transparent, black 65%);
+        }
+        .grid:not(.metrics) {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+          margin: 14px 0 24px;
+        }
+        .kpi {
+          font-size: 13px;
+          padding: 12px;
+        }
+        .kpi strong {
+          font-size: 24px;
+        }
+        .kpi:last-child {
+          grid-column: span 2;
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: center;
+        }
+        .kpi:last-child .between {
+          display: contents;
+        }
+        .kpi:last-child button {
+          grid-column: 1/-1;
+        }
+        .kpi .row {
+          gap: 5px;
+          font-size: 12px;
+          flex-wrap: nowrap;
+        }
+        .kpi .row svg {
+          width: 16px;
+        }
+        .kpi {
+          padding: 11px 9px;
+        }
+        .hero .landscape {
+          max-height: 105px;
+        }
+        body:not(.login) nav .tools {
+          justify-content: space-between;
+          width: 100%;
+        }
+        body:not(.login) nav .tools button:nth-child(2) {
+          width: auto;
+          padding: 0 15px;
+        }
+        body:not(.login) nav .tools button:nth-child(2) span {
+          display: inline;
+        }
+        body:not(.login) nav:has(.tools button:nth-child(3)) .tools button:nth-child(3) {
+          width: auto;
+          padding: 0 10px;
+        }
+        body:not(.login) nav .tools button:nth-child(3) span {
+          display: inline;
+          font-size: 0;
+        }
+        body:not(.login) nav .tools button:nth-child(3) span:after {
+          content: 'Backup';
+          font-size: 14px;
+        }
+        body:not(.login) nav .tools:not(:has(button:nth-child(3))) {
+          width: auto;
+        }
+        .tools {
+          gap: 4px;
+          margin-left: auto;
+        }
+        .tools button {
+          width: 42px;
+        }
+        .tools span {
+          display: none;
+        }
+        .choices button {
+          flex-basis: 40%;
+        }
+        .choices.three button {
+          flex-basis: 29%;
+        }
+        .dock button {
+          padding: 11px 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      .switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        border: 1px solid var(--line);
+        padding: 3px;
+        background: var(--card);
+        border-radius: 12px;
+      }
+      .switch button {
+        font-size: 12px;
+        letter-spacing: 0.4px;
+        padding: 0 10px;
+        min-height: 36px;
+        border: 0;
+        border-radius: 8px;
+      }
+      .switch button[aria-pressed='true'] {
+        background: var(--green);
+        color: var(--on);
+      }
+      nav .switch {
+        margin-left: auto;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(165px, 24%);
+        gap: 10px;
+        margin: 18px 0 6px;
+      }
+      #catalog {
+        margin-top: 10px;
+      }
+      #catalog .empty {
+        grid-column: 1/-1;
+      }
+      .standard {
+        display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 0;
+        justify-content: flex-start;
+      }
+      .standard small {
+        margin-top: auto;
+      }
+      .pick {
+        position: relative;
+        overflow: hidden;
+      }
+      .pick input {
+        cursor: pointer;
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+      .pick:focus-within {
+        outline: 2px solid var(--green);
+      }
+      dialog .between {
+        gap: 8px;
+      }
+      dialog select {
+        max-width: 100%;
+      }
+      dialog label,
+      .stack > * {
+        min-width: 0;
+      }
+      @media (max-width: 600px) {
+        nav {
+          gap: 7px;
+        }
+        nav .switch button {
+          padding: 0 7px;
+        }
+        body:not(.login) nav .tools:not(:has(button:nth-child(3))) {
+          margin-left: auto;
+        }
+        body:not(.login) nav .tools button:nth-child(3) span:after {
+          content: 'Backup';
+        }
+        html[lang='uz'] body:not(.login) nav .tools button:nth-child(3) span:after {
+          content: 'Zaxira';
+        }
+        body:not(.login) nav .tools button:nth-child(2) {
+          padding: 0 9px;
+        }
+        .filters {
+          grid-template-columns: 1fr;
+          gap: 7px;
+        }
+        #catalog {
+          gap: 10px;
+        }
+        .standard h3 {
+          margin: 8px 0 4px;
+        }
+        .dock {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+        }
+        .dock button {
+          font-size: 13px;
+          padding: 9px 4px;
+          gap: 5px;
+          height: 100%;
+        }
+        .login main {
+          padding-top: 92px;
+        }
+      }
+      @media (max-width: 365px) {
+        .login main {
+          padding-top: 124px;
+        }
+        .brand {
+          font-size: 15px;
+        }
+        body:not(.login) nav .tools button:nth-child(3) span {
+          display: none;
+        }
+        nav .switch button {
+          padding: 0 5px;
+        }
+      }
+      @media (max-width: 600px) {
+        .shortcuts {
+          gap: 7px;
+          width: 100%;
+        }
+        .shortcuts button {
+          font-size: 13px;
+          gap: 5px;
+          padding: 8px;
+          flex: auto;
+        }
+        .shortcuts svg.i {
+          width: 16px;
+        }
+        .hero p {
+          line-height: 1.45;
+        }
+        .hero {
+          padding-bottom: 78px;
+        }
+      }
+      .dedication {
+        color: var(--green);
+        text-align: center;
+        margin: 4px 0 9px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: .15px;
+      }
+      .brand-copy { display: grid; justify-items: start; gap: 4px; line-height: 1.3 }
+      .personal-badge {
+        color: var(--green);
+        background: var(--wash);
+        border: 1px solid color-mix(in srgb, var(--green) 14%, transparent);
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: .12px;
+      }
+      .dark .personal-badge, .dark .dedication { color: #6ee7b7 }
+    </style>
+  </head>
+  <body>
+    <svg id="pattern" aria-hidden="true">
+      <defs>
+        <pattern id="tile" width="112" height="112" patternUnits="userSpaceOnUse">
+          <g stroke="currentColor" stroke-width=".85" fill="none">
+            <path
+              d="M0 0H33L56 23 79 0H112V33L89 56 112 79V112H79L56 89 33 112H0V79L23 56 0 33Z M0 0L112 112M0 112L112 0M0 33H112M0 79H112M33 0V112M79 0V112"
+            />
+            <path
+              fill="var(--bg)"
+              d="M56 10L69 24H88V43L102 56 88 69V88H69L56 102 43 88H24V69L10 56 24 43V24H43Z"
+            />
+            <path d="M24 24H88V88H24Z M10 56L56 10 102 56 56 102Z" />
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#tile)" />
+    </svg>
+    <header><nav></nav></header>
+    <main></main>
+    <dialog aria-labelledby="modalTitle"></dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      'use strict';
+      // Personal access settings. Client-side access is only a convenience.
+      const LOGIN = 'admin',
+        PASSWORD = 'cpss2026',
+        SECONDS_PER_QUESTION = 90;
+      const $ = (s) => document.querySelector(s),
+        main = $('main'),
+        modal = $('dialog');
+      const paths = {
+        moon: 'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
+        sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+        user: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a6 5 0 0 1 6-5h4a6 5 0 0 1 6 5v2',
+        lock: 'M6 10h12q2 0 2 2v8q0 2-2 2H6q-2 0-2-2v-8q0-2 2-2M7 10V7a5 5 0 0 1 10 0v3M12 15v2',
+        eye: 'M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+        arrow: 'M4 12h16m-7-7 7 7-7 7',
+        back: 'M20 12H4m7-7-7 7 7 7',
+        upload: 'M4 15v5h16v-5M12 16V3M6 9l6-6 6 6',
+        download: 'M4 15v5h16v-5M12 3v13m-6-6 6 6 6-6',
+        out: 'M10 4H4v16h6M9 12h13m-6-6 6 6-6 6',
+        close: 'M6 6l12 12M6 18 18 6',
+        plus: 'M12 4v16M4 12h16',
+        mark: 'M6 3h12v18l-6-4-6 4Z',
+        check: 'M4 12l5 5L20 6',
+        target: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+        alert: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v6m0 4v-.2',
+        book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+      };
+      function icon(k) {
+        return (
+          '<svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+          paths[k] +
+          '"/></svg>'
+        );
+      }
+      const brand =
+        '<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 0 26 6H34V14L40 20 34 26V34H26L20 40 14 34H6V26L0 20 6 14V6H14Z"/><path fill="none" stroke="var(--card)" stroke-width="1.7" stroke-linejoin="round" d="M20 17Q16 14 10 14V26Q16 26 20 29 24 26 30 26V14Q24 14 20 17V29"/><path fill="#e6bd74" d="M20 7l1.4 3.5L25 12l-3.6 1.3L20 16l-1.4-2.7L15 12l3.6-1.5Z"/></svg>AAOIFI CPSS Studio</div>';
+      function repeat(n, f) {
+        return Array.from({ length: n }, (_, i) => f(i)).join('');
+      }
+      function scene() {
+        const tower =
+          '<path d="M-5 0V-59L-8-65H-4V-84L-6-88H-3V-98L0-116 3-98V-88H6L4-84V-65H8L5-59V0Z"/><path stroke="#e9c990" d="M-6-64H6M-4-87H4M0-116v-6"/><path stroke="#f8d591" stroke-width="1.6" d="M-1.5-80v7m3-7v7M0-56v8"/>';
+        const dome =
+          '<path d="M-32 0V-30Q-44-55 0-76Q44-55 32-30V0Z"/><path stroke="#ebc987" stroke-width="1" fill="none" d="M0-75v-12M-32-30H32M-31-27H31"/><circle cy="-80" r="2" fill="#f7d995"/>' +
+          repeat(7, (i) => '<path fill="#f6d28e" d="M' + (i * 9 - 29) + '-9v-8q2-6 4 0v8Z"/>');
+        return `<svg class="landscape" viewBox="0 0 448 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#063832"/><stop offset=".55" stop-color="#126555"/><stop offset="1" stop-color="#84b597"/></linearGradient><radialGradient id="halo"><stop stop-color="#ffe39a" stop-opacity=".26"/><stop offset="1" stop-color="#ffe39a" stop-opacity="0"/></radialGradient><g id="t">${tower}</g><g id="d">${dome}</g></defs>
+<rect width="448" height="150" fill="url(#sky)"/><circle cx="154" cy="42" r="60" fill="url(#halo)"/><path d="M159 19A20 20 0 1 0 176 48A19 19 0 0 1 159 19" fill="#ffe5a2"/>
+<g fill="#ffe8ab">${repeat(79, (i) => `<circle cx="${(i * 191) % 448}" cy="${(i * i * 13 + 7 * i) % 91}" r="${0.35 + (i % 4) * 0.17}" opacity="${0.35 + (i % 6) * 0.12}"/>`)}
+${[45, 108, 187, 235, 309, 392].map((x, i) => `<path transform="translate(${x} ${[47, 22, 65, 24, 40, 18][i]})" d="M0-4L1-1 4 0 1 1 0 4-1 1-4 0-1-1Z"/>`).join('')}</g>
+<path fill="#4b9180" d="M0 70Q32 75 79 95T174 92T270 92T366 90L448 62V150H0Z"/>
+${['#347b6b', '#206456', '#114c44'].map((c, j) => `<g fill="${c}">${repeat(26, (i) => `<rect x="${i * 18}" y="${99 + j * 15 - ((i * 47 + j * 17) % 16)}" width="20" height="60"/>`)}${repeat(6, (i) => `<use href="#d" transform="translate(${i * 89 + j * 17} ${109 + j * 17}) scale(.4)"/>`)}${repeat(6, (i) => `<use href="#t" transform="translate(${i * 82 + 15 + j * 48} ${117 + j * 17}) scale(${0.39 + (i % 3) * 0.06})"/>`)}</g>`).join('')}
+<g fill="#093f38"><use href="#t" transform="translate(74 152) scale(.94)"/><use href="#t" transform="translate(365 151) scale(1.05)"/><use href="#d" transform="translate(111 149) scale(.72)"/><use href="#d" transform="translate(338 151) scale(.8)"/></g>
+<g fill="#062f2c"><use href="#t" transform="translate(172 150) scale(.68)"/><use href="#t" transform="translate(300 150) scale(.8)"/><use href="#d" transform="translate(237 145) scale(1.2)"/><use href="#d" transform="translate(191 152) scale(.65)"/><use href="#d" transform="translate(281 152) scale(.65)"/><path d="M0 106Q40 112 57 130L136 138H316L405 125 448 100V150H0Z"/>
+${repeat(26, (i) => `<ellipse cx="${i % 2 ? 448 - i * 5 : i * 5}" cy="148" rx="10" ry="${68 - i * 2.35 + (i % 4) * 4}"/>`)}</g>
+<path stroke="#efc47c" opacity=".75" d="M0 149H448"/></svg>`;
+      }
+      const KEY = 'cpss.study.v1',
+        SESSION = 'cpss.active',
+        THEME = 'cpss.theme';
+      const initial = [
+        [1, 'Trading in Currencies'],
+        [8, 'Murabahah'],
+        [9, 'Ijarah'],
+        [10, 'Salam'],
+        [11, "Istisna'a"],
+        [12, 'Sharikah'],
+        [13, 'Mudarabah'],
+        [17, 'Investment Sukuk'],
+        [18, 'Possession'],
+        [21, 'Financial Paper'],
+        [23, 'Agency'],
+      ];
+      const UI_KEY = 'cpss.uiLanguage';
+      let ui = 'en',
+        query = '',
+        statusFilter = 'all';
+      try {
+        if (localStorage.getItem(UI_KEY) === 'uz') ui = 'uz';
+      } catch {}
+      document.documentElement.lang = ui;
+      const translations = {
+        uz: {
+          'Exclusively for Avazbek': 'Maxsus Avazbek uchun',
+          'For Avazbek': 'Maxsus Avazbek uchun',
+          'Welcome back': 'Xush kelibsiz',
+          'Discipline today, CPSS certification tomorrow.': 'Bugungi intizom — ertangi CPSS sertifikati.',
+          Username: 'Login',
+          Password: 'Parol',
+          'Enter your username': 'Loginingizni kiriting',
+          'Enter your password': 'Parolingizni kiriting',
+          'Show password': 'Parolni ko‘rsatish',
+          'Hide password': 'Parolni yashirish',
+          'Remember session': 'Meni eslab qolish',
+          'Sign in': 'Kirish',
+          'Your study data stays on this device': 'O‘quv ma’lumotlaringiz shu qurilmada saqlanadi',
+          'Incorrect username or password.': 'Login yoki parol noto‘g‘ri.',
+          'Session could not be remembered.': 'Seansni saqlab bo‘lmadi.',
+          'Light mode': 'Yorug‘ rejim',
+          'Dark mode': 'Tungi rejim',
+          Logout: 'Chiqish',
+          'Import JSON': 'JSON yuklash',
+          'Backup / Export': 'Zaxira / Eksport',
+          'CPSS • Exam preparation': 'CPSS • Imtihonga tayyorgarlik',
+          'Study dashboard': 'O‘quv paneli',
+          'Consistency beats intensity. Master one standard at a time.':
+            'Muntazamlik muhim. Har bir standartni navbat bilan o‘zlashtiring.',
+          'Every mistake you correct today brings you closer to mastering the Shariah Standards.':
+            'Bugun tuzatgan har bir xatoyingiz shariat standartlarini yaxshiroq tushunishga yordam beradi.',
+          'Total solved questions': 'Yechilgan savollar',
+          'Average accuracy': 'O‘rtacha aniqlik',
+          'Open mistakes': 'Tuzatilmagan xatolar',
+          'Review Mistakes': 'Xatolar ustida ishlash',
+          'Shariah Standards': 'Shariat standartlari',
+          'Bookmarks · {0}': 'Saqlanganlar · {0}',
+          Bookmarks: 'Saqlangan savollar',
+          'Add New Standard': 'Standart qo‘shish',
+          General: 'Umumiy',
+          'All Standards / General': 'Barcha standartlar / Umumiy',
+          '{0} questions': '{0} ta savol',
+          '{0} question': '{0} ta savol',
+          '{0}% accuracy': 'Aniqlik {0}%',
+          '{0} open mistakes': '{0} ta xato',
+          'Solved counts unique questions. Accuracy includes every graded attempt. Export a backup before clearing browser data or moving devices.':
+            'Har bir yechilgan savol bir marta sanaladi. Aniqlik barcha baholangan urinishlar asosida hisoblanadi. Brauzer ma’lumotlarini tozalashdan yoki qurilmani almashtirishdan oldin zaxira nusxasini oling.',
+          'Search by code or name': 'Kod yoki nom bo‘yicha qidirish',
+          'Filter by status': 'Holat bo‘yicha saralash',
+          All: 'Barchasi',
+          'Has Questions': 'Savollar bor',
+          Empty: 'Savollar yo‘q',
+          'With Mistakes': 'Xatolar bor',
+          'No matching standards': 'Mos standart topilmadi',
+          'Clear filters': 'Filtrlarni tozalash',
+          '{0} of {1} standards': '{1} ta standartdan {0} tasi',
+          'Exposure draft': 'Muhokama loyihasi',
+          Superseded: 'Almashtirilgan',
+          Close: 'Yopish',
+          'Standard code': 'Standart kodi',
+          'Standard name': 'Standart nomi',
+          'Add standard': 'Qo‘shish',
+          'SS {0} already exists.': 'SS {0} allaqachon mavjud.',
+          'SS {0} added': 'SS {0} qo‘shildi',
+          '{0} questions across {1} standards. A full backup includes your bookmarks, accuracy and mistake history.':
+            '{1} ta standartda {0} ta savol. To‘liq zaxiraga saqlangan savollar, aniqlik va xatolar tarixi kiradi.',
+          'Download full backup': 'To‘liq zaxirani yuklab olish',
+          'Export questions only': 'Faqat savollarni eksport qilish',
+          'Export one standard': 'Standartni tanlang',
+          'Export selected standard': 'Tanlangan standartni eksport qilish',
+          'Restore full backup': 'To‘liq zaxirani tiklash',
+          'Restore backup': 'Zaxiradan tiklash',
+          'Import JSON · SS {0}': 'JSON yuklash · SS {0}',
+          'Restoring replaces all current questions, standards and progress. Export a backup first.':
+            'Tiklash barcha savollar, standartlar va natijalarni almashtiradi. Avval zaxira nusxasini oling.',
+          'Paste a question array or choose a JSON file. IDs must be unique. A valid batch is added in full.':
+            'Savollar massivini kiriting yoki JSON faylni tanlang. ID takrorlanmasligi kerak. Barcha savollar tekshiruvdan o‘tsa, birga qo‘shiladi.',
+          'Choose JSON file': 'JSON faylni tanlang',
+          'JSON data': 'JSON ma’lumotlari',
+          'Paste full backup here': 'To‘liq zaxirani shu yerga kiriting',
+          'Replace my current data': 'Joriy ma’lumotlarimni almashtirish',
+          'Question schema and accepted values': 'Savol tuzilishi va ruxsat etilgan qiymatlar',
+          "Use SS followed by a space and a number. Match existing names exactly. New codes create standards. Difficulty must be O'rtacha, Qiyin or Juda qiyin. Use A, B, C or D for correct_answer. Fill every string.":
+            "SS dan keyin bo‘sh joy va raqam yozing. Mavjud standart nomini aynan kiriting. Yangi kod yangi standart yaratadi. difficulty qiymati O'rtacha, Qiyin yoki Juda qiyin bo‘lsin. correct_answer uchun A, B, C yoki D ni kiriting. Matn maydonlarini bo‘sh qoldirmang.",
+          'Import questions': 'Savollarni yuklash',
+          'Choose a .json file.': '.json kengaytmali faylni tanlang.',
+          'Paste JSON or choose a file first.': 'Avval JSON matnini kiriting yoki fayl tanlang.',
+          'Confirm replacement to restore.': 'Tiklash uchun almashtirishni tasdiqlang.',
+          'Backup restored': 'Zaxira tiklandi',
+          '{0} questions added': '{0} ta savol qo‘shildi',
+          Dashboard: 'Bosh sahifa',
+          'Mistake Bank': 'Xatolar banki',
+          'Answer a missed question correctly twice in a row to master it. A wrong answer resets the streak.':
+            'Savolni o‘zlashtirish uchun ketma-ket ikki marta to‘g‘ri javob bering. Xato javob hisobni nollaydi.',
+          'No bookmarks yet': 'Saqlangan savollar yo‘q',
+          'No open mistakes': 'Tuzatilmagan xatolar yo‘q',
+          'No questions yet': 'Hozircha savollar yo‘q',
+          'Bookmark questions during a session to revisit them here.':
+            'Keyinroq qaytish uchun test paytida savollarni saqlang.',
+          'Missed questions will appear here automatically.':
+            'Xato javob berilgan savollar bu yerda avtomatik ko‘rinadi.',
+          'Add a bilingual question set to start studying.':
+            'Boshlash uchun ikki tildagi savollarni qo‘shing.',
+          'Explore standards': 'Standartlarni ko‘rish',
+          'Import Questions for this Standard': 'Shu standart uchun savollarni yuklash',
+          'Import Questions': 'Savollarni yuklash',
+          Language: 'Savol tili',
+          English: 'Inglizcha',
+          Uzbek: 'O‘zbekcha',
+          'Both (ENG + UZB)': 'Ikkalasi (ENG + UZB)',
+          Both: 'Ikkalasi',
+          Difficulty: 'Qiyinlik darajasi',
+          Medium: 'O‘rtacha',
+          Hard: 'Qiyin',
+          'Advanced CPSS': 'Juda qiyin (CPSS)',
+          'Study mode': 'O‘quv rejimi',
+          'Practice Mode': 'Mashq rejimi',
+          'Exam Mode': 'Imtihon rejimi',
+          'Timed • {0} seconds per question. Review after submission.':
+            'Har savol uchun {0} soniya. Tahlil yakunda ko‘rsatiladi.',
+          'Untimed • See explanations after each answer.':
+            'Vaqt cheklanmagan. Har javobdan so‘ng izoh ko‘rsatiladi.',
+          'Question count': 'Savollar soni',
+          'All Available': 'Hammasi',
+          '{0} available': '{0} ta savol mavjud',
+          '{0} available • Try another difficulty.': '{0} ta savol mavjud. Boshqa darajani tanlang.',
+          'Add questions': 'Savol qo‘shish',
+          'Start exam': 'Imtihonni boshlash',
+          'Start practice': 'Mashqni boshlash',
+          'Start practice · {0} question': 'Mashqni boshlash · {0} ta savol',
+          'Start practice · {0} questions': 'Mashqni boshlash · {0} ta savol',
+          'Start exam · {0} question': 'Imtihonni boshlash · {0} ta savol',
+          'Start exam · {0} questions': 'Imtihonni boshlash · {0} ta savol',
+          'Unanswered · Answer {0}': 'Javobsiz · To‘g‘ri javob {0}',
+          'Correct · Answer {0}': 'To‘g‘ri · Javob {0}',
+          'Incorrect · Answer {0}': 'Noto‘g‘ri · To‘g‘ri javob {0}',
+          'Mistake Bank · {0}/2 consecutive correct': 'Xatolar banki · Ketma-ket to‘g‘ri javoblar {0}/2',
+          Mastered: 'O‘zlashtirildi',
+          'Key terms': 'Asosiy atamalar',
+          Explanation: 'Izoh',
+          Reference: 'Manba',
+          Bookmarked: 'Saqlandi',
+          Bookmark: 'Saqlash',
+          Exit: 'Chiqish',
+          'Exam · Question {0} of {1}': 'Imtihon · {0}/{1}-savol',
+          'Practice · Question {0} of {1}': 'Mashq · {0}/{1}-savol',
+          'Previous question': 'Oldingi savol',
+          'Submit exam': 'Imtihonni yakunlash',
+          'See results': 'Natijalarni ko‘rish',
+          'Next Question': 'Keyingi savol',
+          'Results could not be saved': 'Natijalarni saqlab bo‘lmadi',
+          'Retry saving': 'Qayta saqlash',
+          'Time’s up': 'Vaqt tugadi',
+          'Session complete': 'Test yakunlandi',
+          '{0} / {1} correct · {2}%': '{0} / {1} to‘g‘ri · {2}%',
+          '{0} incorrect · {1} unanswered': '{0} ta xato · {1} ta javobsiz',
+          'Unanswered questions count toward this score only. Your mistake streaks are unchanged for those questions.':
+            'Javobsiz savollar faqat shu natijaga ta’sir qiladi. Xatolar bankidagi ketma-ket javoblar hisobi o‘zgarmaydi.',
+          'Try again': 'Qayta ishlash',
+          'Review language': 'Tahlil tili',
+          'Answer review': 'Javoblar tahlili',
+          'Your answer · {0}': 'Javobingiz · {0}',
+          'Return to dashboard': 'Bosh sahifaga qaytish',
+          'Leave the exam? Unsubmitted answers will be lost.':
+            'Imtihondan chiqasizmi? Topshirilmagan javoblar yo‘qoladi.',
+          'Leave practice? Graded answers are saved.': 'Mashqdan chiqasizmi? Baholangan javoblar saqlanadi.',
+          'Unable to clear stored session.': 'Seansni o‘chirib bo‘lmadi.',
+          'Theme will apply for this page only.': 'Rang rejimi faqat shu sahifada amal qiladi.',
+          'Saved data could not be read. Writes are blocked to protect it.':
+            'Saqlangan ma’lumotlar o‘qilmadi. Ularni himoya qilish uchun yozish to‘xtatildi.',
+          'Browser storage is unavailable. Enable local storage to save study data.':
+            'Brauzer xotirasi mavjud emas. Natijalar uchun mahalliy xotirani yoqing.',
+          'Data changed in another tab. Reload before saving.':
+            'Ma’lumotlar boshqa oynada o‘zgardi. Saqlashdan oldin sahifani yangilang.',
+          'Unable to save. Check browser storage permissions or available space. No changes were made.':
+            'Saqlab bo‘lmadi. Xotira ruxsatlari va bo‘sh joyni tekshiring. Hech narsa o‘zgarmadi.',
+          'Expected a JSON array enclosed in [ ].': 'JSON massivi [ ] ichida bo‘lishi kerak.',
+          'The array is empty. Add at least one question.': 'Massiv bo‘sh. Kamida bitta savol kiriting.',
+          'Invalid backup format or version.': 'Zaxira formati yoki versiyasi noto‘g‘ri.',
+          'Duplicate standard.': 'Standart takrorlangan.',
+          'Invalid progress record.': 'Natijalar yozuvi noto‘g‘ri.',
+          'Invalid JSON. Check quotes, commas and brackets.':
+            'JSON noto‘g‘ri. Qo‘shtirnoq, vergul va qavslarni tekshiring.',
+          'Unable to read the file.': 'Faylni o‘qib bo‘lmadi.',
+          'Fill in all required fields.': 'Barcha majburiy maydonlarni to‘ldiring.',
+          'Language preference could not be saved.': 'Til tanlovini saqlab bo‘lmadi.',
+          '{0} must be a non-empty string.': '{0} bo‘sh bo‘lmagan matn bo‘lishi kerak.',
+          '{0} must be an object.': '{0} obyekt bo‘lishi kerak.',
+          '{0} is missing “{1}”.': '{0} uchun “{1}” maydoni yetishmaydi.',
+          '{0} has an unexpected field “{1}”.': '{0} uchun “{1}” maydoniga ruxsat berilmagan.',
+          '{0} code must look like SS 8.': '{0} kodi SS 8 shaklida bo‘lishi kerak.',
+          '{0} • remove spaces around the ID.': '{0} • ID atrofidagi bo‘sh joylarni olib tashlang.',
+          '{0} • duplicate ID “{1}”. Use a unique ID.': '{0} • “{1}” ID takrorlangan. Noyob ID kiriting.',
+          '{0} • expected {1}, received {2}.': '{0} • {1} kutilgan, {2} kiritilgan.',
+          '{0} has an unknown standard.': '{0} uchun standart topilmadi.',
+          '{0} • {1} must use the name “{2}”.': '{0} • {1} nomi “{2}” bo‘lishi kerak.',
+          '{0} • difficulty must be {1}.': '{0} • difficulty uchun ruxsat etilgan qiymatlar {1}.',
+          '{0} • correct_answer must be A, B, C or D.': '{0} • correct_answer A, B, C yoki D bo‘lishi kerak.',
+          '{0} • key_terms must be an array of strings.': '{0} • key_terms matnlar massivi bo‘lishi kerak.',
+          '{0} question across {1} standards. A full backup includes your bookmarks, accuracy and mistake history.':
+            '{1} ta standartda {0} ta savol. To‘liq zaxiraga saqlangan savollar, aniqlik va xatolar tarixi kiradi.',
+          '{0} question added': '{0} ta savol qo‘shildi',
+          'Required standard_name': 'standard_name uchun kerakli qiymat',
+        },
+        en: {},
+      };
+      const patterns = [];
+      for (const key of Object.keys(translations.uz)) {
+        translations.en[key] = key;
+        if (key.includes('{0}')) {
+          const parts = key.split(/\{\d+\}/);
+          const re = parts.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]+?)');
+          patterns.push([key, new RegExp('^' + re + '$')]);
+        }
+      }
+      patterns.sort((a, b) => b[0].length - a[0].length);
+      function translation(text) {
+        if (Object.hasOwn(translations.en, text)) return [text, []];
+        for (const [key, re] of patterns) {
+          const m = text.match(re);
+          if (m) return [key, m.slice(1)];
+        }
+        return null;
+      }
+      function localize(text) {
+        if (ui === 'en') return text;
+        const match = translation(text);
+        if (!match) return text;
+        const [key, args] = match;
+        if (/^(Question \d+|Backup|Progress|Standard)( |$)/.test(args[0] || '')) {
+          args[0] = args[0]
+            .replace(/^Question (\d+)/, '$1-savol')
+            .replace(/^Backup/, 'Zaxira')
+            .replace(/^Progress/, 'Natija')
+            .replace(/^Standard/, 'Standart')
+            .replace(' • standard', ' • standart')
+            .replace(/ code$/, ' kodi')
+            .replace(/ name$/, ' nomi');
+        }
+        return translations[ui][key].replace(/\{(\d+)\}/g, (_, i) => args[i]);
+      }
+      const catalog = [
+        { code: 'SS 1', en: 'Trading in Currencies', uz: 'Valyutalar savdosi' },
+        { code: 'SS 2', en: 'Debit, Charge and Credit Cards', uz: 'Debet, hisob-kitob va kredit kartalari' },
+        { code: 'SS 3', en: 'Procrastinating Debtor', uz: 'To‘lovni ataylab kechiktiruvchi qarzdor' },
+        { code: 'SS 4', en: 'Settlement of Debt by Set-Off', uz: 'Qarzlarni o‘zaro hisobga olish' },
+        { code: 'SS 5', en: 'Guarantees', uz: 'Kafolatlar' },
+        {
+          code: 'SS 6',
+          en: 'Conversion of a Conventional Bank to an Islamic Bank',
+          uz: 'An’anaviy bankni islom bankiga aylantirish',
+        },
+        { code: 'SS 7', en: 'Hawalah', uz: 'Havola' },
+        { code: 'SS 8', en: 'Murabahah', uz: 'Murobaha' },
+        {
+          code: 'SS 9',
+          en: 'Ijarah and Ijarah Muntahia Bittamleek',
+          uz: 'Ijara va mulk huquqi o‘tishi bilan yakunlanadigan ijara',
+        },
+        { code: 'SS 10', en: 'Salam and Parallel Salam', uz: 'Salam va parallel salam' },
+        { code: 'SS 11', en: "Istisna'a and Parallel Istisna'a", uz: 'Istisno‘ va parallel istisno‘' },
+        {
+          code: 'SS 12',
+          en: 'Sharikah (Musharakah) and Modern Corporations',
+          uz: 'Shirkat (mushoraka) va zamonaviy korporatsiyalar',
+        },
+        { code: 'SS 13', en: 'Mudarabah', uz: 'Mudoraba' },
+        { code: 'SS 14', en: 'Documentary Credit', uz: 'Hujjatli akkreditiv' },
+        { code: 'SS 15', en: 'Ju’alah', uz: 'Ju’ola' },
+        { code: 'SS 16', en: 'Commercial Papers', uz: 'Tijorat qog‘ozlari' },
+        { code: 'SS 17', en: 'Investment Sukuk', uz: 'Investitsiya sukuklari' },
+        { code: 'SS 18', en: 'Possession (Qabd)', uz: 'Qabz (egallash)' },
+        { code: 'SS 19', en: 'Loan (Qard)', uz: 'Qarz' },
+        {
+          code: 'SS 20',
+          en: 'Commodity Sales in Organized Markets',
+          uz: 'Uyushgan bozorlarda tovarlar savdosi',
+        },
+        {
+          code: 'SS 21',
+          en: 'Financial Paper (Shares and Bonds)',
+          uz: 'Qimmatli qog‘ozlar (aksiyalar va obligatsiyalar)',
+        },
+        { code: 'SS 22', en: 'Concession Contracts', uz: 'Konsessiya shartnomalari' },
+        {
+          code: 'SS 23',
+          en: 'Agency and Unauthorized Representation (Fodooli)',
+          uz: 'Vakillik va vakolatsiz shaxsning harakatlari',
+        },
+        { code: 'SS 24', en: 'Syndicated Financing', uz: 'Sindikatlashgan moliyalashtirish' },
+        { code: 'SS 25', en: 'Combination of Contracts', uz: 'Shartnomalarni birlashtirish' },
+        { code: 'SS 26', en: 'Islamic Insurance', uz: 'Islomiy sug‘urta (takoful)' },
+        { code: 'SS 27', en: 'Indices', uz: 'Indekslar' },
+        { code: 'SS 28', en: 'Banking Services in Islamic Banks', uz: 'Islom banklarida bank xizmatlari' },
+        {
+          code: 'SS 29',
+          en: 'Institutional Fatwa Rules and Ethics',
+          uz: 'Muassasalarda fatvo berish qoidalari va odobi',
+        },
+        { code: 'SS 30', en: 'Monetization (Tawarruq)', uz: 'Tavarruq (naqd pul olish)' },
+        {
+          code: 'SS 31',
+          en: 'Gharar in Financial Transactions',
+          uz: 'Moliyaviy bitimlarda g‘arar mezonlari',
+        },
+        { code: 'SS 32', en: 'Arbitration', uz: 'Hakamlik sudi' },
+        { code: 'SS 33', en: 'Waqf', uz: 'Vaqf' },
+        { code: 'SS 34', en: 'Hiring of Persons', uz: 'Shaxslarni yollash' },
+        { code: 'SS 35', en: 'Zakah', uz: 'Zakot' },
+        {
+          code: 'SS 36',
+          en: 'Unforeseen Events and Contractual Obligations',
+          uz: 'Kutilmagan hodisalarning majburiyatlarga ta’siri',
+        },
+        { code: 'SS 37', en: 'Credit Agreement', uz: 'Kredit kelishuvi' },
+        { code: 'SS 38', en: 'Online Financial Dealings', uz: 'Internet orqali moliyaviy bitimlar' },
+        {
+          code: 'SS 39',
+          en: 'Mortgage and Contemporary Applications',
+          uz: 'Garov va uning zamonaviy qo‘llanilishi',
+        },
+        {
+          code: 'SS 40',
+          en: 'Profit Distribution in Mudarabah Investment Accounts',
+          uz: 'Mudoraba investitsiya hisobvaraqlarida foydani taqsimlash',
+        },
+        { code: 'SS 41', en: 'Islamic Reinsurance', uz: 'Islomiy qayta sug‘urta' },
+        {
+          code: 'SS 42',
+          en: 'Financial Rights, Exercise and Transfer',
+          uz: 'Moliyaviy huquqlarni amalga oshirish va o‘tkazish',
+        },
+        { code: 'SS 43', en: 'Insolvency', uz: 'To‘lovga qobiliyatsizlik' },
+        {
+          code: 'SS 44',
+          en: 'Obtaining and Deploying Liquidity',
+          uz: 'Likvidlikni jalb qilish va joylashtirish',
+        },
+        {
+          code: 'SS 45',
+          en: 'Protection of Capital and Investments',
+          uz: 'Kapital va investitsiyalarni himoya qilish',
+        },
+        { code: 'SS 46', en: 'Investment Agency (Wakalah)', uz: 'Investitsion vakillik (vakola)' },
+        {
+          code: 'SS 47',
+          en: 'Profit Calculation in Financial Transactions',
+          uz: 'Moliyaviy bitimlarda foydani hisoblash',
+        },
+        {
+          code: 'SS 48',
+          en: 'Termination Options for Breach of Trust',
+          uz: 'Ishonch buzilganda shartnomani bekor qilish huquqi',
+        },
+        { code: 'SS 49', en: 'Unilateral and Bilateral Promise', uz: 'Bir va ikki tomonlama va’da' },
+        {
+          code: 'SS 50',
+          en: 'Irrigation Partnership (Musaqat)',
+          uz: 'Sug‘orish bo‘yicha sheriklik (musoqat)',
+        },
+        {
+          code: 'SS 51',
+          en: 'Revocation Options for Incomplete Performance',
+          uz: 'Majburiyat to‘liq bajarilmaganda bitimni bekor qilish huquqi',
+        },
+        { code: 'SS 52', en: 'Options to Reconsider', uz: 'Bitimni qayta ko‘rib chiqish huquqi' },
+        { code: 'SS 53', en: 'Arboun (Earnest Money)', uz: 'Arbun (zakalat)' },
+        {
+          code: 'SS 54',
+          en: 'Contract Revocation by a Cooling-Off Option',
+          uz: 'Kelishilgan muddat ichida shartnomani bekor qilish',
+        },
+        { code: 'SS 55', en: 'Competitions and Prizes', uz: 'Musobaqalar va sovrinlar' },
+        {
+          code: 'SS 56',
+          en: 'Liability of the Investment Manager',
+          uz: 'Investitsiya boshqaruvchisining javobgarligi',
+        },
+        { code: 'SS 57', en: 'Gold and Its Trading Rules', uz: 'Oltin va uning savdo qoidalari' },
+        { code: 'SS 58', en: 'Repurchase Agreement', uz: 'Qayta sotib olish kelishuvi' },
+        { code: 'SS 59', en: 'Sale of Debt', uz: 'Qarz talabini sotish' },
+        { code: 'SS 60', en: 'Waqf', uz: 'Vaqf' },
+        { code: 'SS 61', en: 'Payment Cards', uz: 'To‘lov kartalari' },
+        { code: 'SS 62', en: 'Sukuk', uz: 'Sukuk' },
+      ];
+      const storedNames = new Map(initial.map(([n, name]) => ['SS ' + n, name]));
+      const byCode = new Map(catalog.map((s) => [s.code, s]));
+      function mergeCatalog(data) {
+        const map = new Map(data.standards.map((s) => [s.code, s]));
+        for (const { code, en } of catalog)
+          if (!map.has(code)) map.set(code, { code, name: storedNames.get(code) || en });
+        return { ...data, standards: [...map.values()].sort((a, b) => a.code.slice(3) - b.code.slice(3)) };
+      }
+      function displayName(s) {
+        const def = byCode.get(s.code);
+        return def && [def.en, def.uz, storedNames.get(s.code)].includes(s.name) ? def[ui] : s.name;
+      }
+      function langSwitch() {
+        return (
+          '<div class="switch" role="group" aria-label="Language">' +
+          ['uz', 'en']
+            .map((l) =>
+              button(
+                'ui',
+                l === 'uz' ? 'UZB' : 'ENG',
+                '',
+                '',
+                'data-lang="' + l + '" aria-pressed="' + (ui === l) + '"',
+              ),
+            )
+            .join('') +
+          '</div>'
+        );
+      }
+      // Bind individual text nodes so form values, focus, imported content and icons stay intact.
+      const bindings = new WeakMap();
+      function bind(el) {
+        if (
+          !el ||
+          el.nodeType !== 1 ||
+          el.closest('svg,script,style,pre,.copy,.answer,.raw,textarea:not([placeholder])')
+        )
+          return;
+        const list = [];
+        for (const node of el.childNodes) {
+          if (node.nodeType !== 3) continue;
+          const value = node.textContent,
+            sourceText = value.trim();
+          if (!sourceText || !translation(sourceText)) continue;
+          list.push({ node, sourceText, value });
+        }
+        for (const attr of ['title', 'aria-label', 'placeholder']) {
+          const sourceText = el.getAttribute(attr);
+          if (sourceText && translation(sourceText)) list.push({ attr, sourceText });
+        }
+        if (list.length) {
+          bindings.set(el, list);
+          el.dataset.i18n = translation(list[0].sourceText)[0];
+          paint(el);
+        } else if (bindings.has(el)) {
+          bindings.delete(el);
+          delete el.dataset.i18n;
+        }
+      }
+      function paint(el) {
+        for (const { node, attr, sourceText, value } of bindings.get(el) || []) {
+          const translated = localize(sourceText);
+          if (attr) el.setAttribute(attr, translated);
+          else if (node.parentNode === el) node.nodeValue = value.replace(sourceText, () => translated);
+        }
+      }
+      function bindTree(el) {
+        if (el.nodeType !== 1) return;
+        bind(el);
+        el.querySelectorAll('*').forEach(bind);
+      }
+      new MutationObserver((records) => {
+        const roots = new Set(),
+          direct = new Set();
+        for (const r of records) {
+          if (r.target.id === 'clock') continue;
+          if (r.target.nodeType === 1) direct.add(r.target);
+          for (const node of r.addedNodes) if (node.nodeType === 1) roots.add(node);
+        }
+        for (const el of direct) if (el.isConnected) bind(el);
+        for (const el of roots) if (el.isConnected) bindTree(el);
+      }).observe(document.body, { subtree: true, childList: true });
+      function switchUI(lang) {
+        if (lang === ui) return;
+        ui = lang;
+        document.documentElement.lang = lang;
+        try {
+          localStorage.setItem(UI_KEY, lang);
+        } catch {
+          toast('Language preference could not be saved.');
+        }
+        document.querySelectorAll('[data-i18n]').forEach(paint);
+        document
+          .querySelectorAll('[data-lang]')
+          .forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === ui));
+        if (signed) {
+          if (view === 'home') renderCards();
+          if (setup) setup.lang = +(ui === 'uz');
+          if (view === 'setup') configure();
+          if (view === 'quiz' || view === 'review') {
+            run.lang = +(ui === 'uz');
+            view === 'quiz' ? question(false) : review();
+          }
+        }
+        if (modal.open && $('#subset'))
+          for (const opt of $('#subset').options)
+            opt.textContent = opt.value + ' · ' + displayName(db.standards.find((s) => s.code === opt.value));
+      }
+      function normalize(s) {
+        return s.toLowerCase().replace(/[‘’ʻʼ'`\s-]/g, '');
+      }
+      function renderCards() {
+        const needle = normalize(query),
+          groups = new Map();
+        for (const q of db.questions) {
+          if (!groups.has(q.standard_code)) groups.set(q.standard_code, []);
+          groups.get(q.standard_code).push(q);
+        }
+        const results = db.standards.filter((s) => {
+          const d = byCode.get(s.code),
+            items = groups.get(s.code) || [];
+          if (needle && ![s.code, s.name, d?.en, d?.uz].some((t) => t && normalize(t).includes(needle)))
+            return false;
+          return (
+            statusFilter === 'all' ||
+            (statusFilter === 'has' && items.length) ||
+            (statusFilter === 'empty' && !items.length) ||
+            (statusFilter === 'mistakes' && items.some((q) => stats.get(q.id)?.open))
+          );
+        });
+        $('#matches').textContent = results.length + ' of ' + db.standards.length + ' standards';
+        $('#catalog').innerHTML =
+          (!needle && statusFilter === 'all' ? card('', 'All Standards / General', db.questions) : '') +
+          (results.length
+            ? results.map((s) => card(s.code, displayName(s), groups.get(s.code) || [])).join('')
+            : '<section class="empty"><h3>No matching standards</h3>' +
+              button('clear', 'Clear filters', '', 'plain') +
+              '</section>');
+      }
+      function initFilters() {
+        $('#search').value = query;
+        $('#status').value = statusFilter;
+        $('#search').oninput = (e) => {
+          query = e.target.value;
+          renderCards();
+        };
+        $('#status').onchange = (e) => {
+          statusFilter = e.target.value;
+          renderCards();
+        };
+        renderCards();
+      }
+
+      const levels = ["O'rtacha", 'Qiyin', 'Juda qiyin'],
+        letters = ['A', 'B', 'C', 'D'],
+        langs = ['English', 'Uzbek', 'Both'];
+      const blank = () => ({
+        version: 1,
+        standards: initial.map(([n, name]) => ({ code: 'SS ' + n, name })),
+        questions: [],
+        stats: [],
+      });
+      let db = mergeCatalog(blank()),
+        raw = null,
+        signed = false,
+        view = 'home',
+        source = '',
+        setup,
+        run,
+        clock,
+        toastTimer,
+        quote = 0;
+      const esc = (s) =>
+        String(s)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      function fail(s) {
+        throw Error(s);
+      }
+      function toast(s) {
+        clearTimeout(toastTimer);
+        $('#toast').textContent = s;
+        toastTimer = setTimeout(() => ($('#toast').textContent = ''), 3800);
+      }
+      function requireText(x, k) {
+        if (typeof x !== 'string' || !x.trim()) fail(k + ' must be a non-empty string.');
+      }
+      function exact(o, keys, k) {
+        if (!o || typeof o !== 'object' || Array.isArray(o)) fail(k + ' must be an object.');
+        for (const field of keys) if (!Object.hasOwn(o, field)) fail(k + ' is missing “' + field + '”.');
+        for (const field of Object.keys(o))
+          if (!keys.includes(field)) fail(k + ' has an unexpected field “' + field + '”.');
+      }
+      function standard(code, name, k) {
+        requireText(code, k + ' code');
+        requireText(name, k + ' name');
+        if (!/^SS [1-9][0-9]*$/.test(code)) fail(k + ' code must look like SS 8.');
+      }
+      const fields = [
+        'id',
+        'standard_code',
+        'standard_name',
+        'difficulty',
+        'question_en',
+        'question_uz',
+        'options_en',
+        'options_uz',
+        'correct_answer',
+        'explanation_en',
+        'explanation_uz',
+        'reference',
+        'key_terms',
+      ];
+      function validateQuestions(arr, base, target = '', restore = false) {
+        if (!Array.isArray(arr)) fail('Expected a JSON array enclosed in [ ].');
+        if (!arr.length && !restore) fail('The array is empty. Add at least one question.');
+        const ids = new Set(base.questions.map((q) => q.id)),
+          names = new Map(base.standards.map((s) => [s.code, s.name]));
+        arr.forEach((q, i) => {
+          const k = 'Question ' + (i + 1);
+          exact(q, fields, k);
+          for (const f of fields)
+            if (!['options_en', 'options_uz', 'key_terms'].includes(f)) requireText(q[f], k + ' • ' + f);
+          if (q.id.trim() !== q.id) fail(k + ' • remove spaces around the ID.');
+          if (ids.has(q.id)) fail(k + ' • duplicate ID “' + q.id + '”. Use a unique ID.');
+          ids.add(q.id);
+          standard(q.standard_code, q.standard_name, k + ' • standard');
+          if (target && q.standard_code !== target)
+            fail(k + ' • expected ' + target + ', received ' + q.standard_code + '.');
+          if (!names.has(q.standard_code)) {
+            if (restore) fail(k + ' has an unknown standard.');
+            names.set(q.standard_code, q.standard_name);
+          } else if (names.get(q.standard_code) !== q.standard_name)
+            fail(k + ' • ' + q.standard_code + ' must use the name “' + names.get(q.standard_code) + '”.');
+          if (!levels.includes(q.difficulty)) fail(k + ' • difficulty must be ' + levels.join(', ') + '.');
+          if (!letters.includes(q.correct_answer)) fail(k + ' • correct_answer must be A, B, C or D.');
+          for (const f of ['options_en', 'options_uz']) {
+            exact(q[f], letters, k + ' • ' + f);
+            for (const l of letters) requireText(q[f][l], k + ' • ' + f + '.' + l);
+          }
+          if (!Array.isArray(q.key_terms)) fail(k + ' • key_terms must be an array of strings.');
+          q.key_terms.forEach((v, j) => requireText(v, k + ' • key_terms[' + j + ']'));
+        });
+        return {
+          ...base,
+          questions: base.questions.concat(arr),
+          standards: Array.from(names, ([code, name]) => ({ code, name })),
+        };
+      }
+      function validateBackup(b) {
+        exact(b, ['version', 'standards', 'questions', 'stats'], 'Backup');
+        if (b.version !== 1 || !Array.isArray(b.standards) || !Array.isArray(b.stats))
+          fail('Invalid backup format or version.');
+        const codes = new Set();
+        for (const s of b.standards) {
+          exact(s, ['code', 'name'], 'Standard');
+          standard(s.code, s.name, 'Standard');
+          if (codes.has(s.code)) fail('Duplicate standard.');
+          codes.add(s.code);
+        }
+        validateQuestions(b.questions, { ...b, questions: [] }, '', true);
+        const ids = new Set(b.questions.map((q) => q.id));
+        for (const s of b.stats) {
+          exact(s, ['id', 'tries', 'wins', 'open', 'streak', 'marked'], 'Progress');
+          if (
+            !ids.delete(s.id) ||
+            ![s.tries, s.wins].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+            s.wins > s.tries ||
+            typeof s.open !== 'boolean' ||
+            typeof s.marked !== 'boolean' ||
+            ![0, 1].includes(s.streak) ||
+            (!s.open && s.streak) ||
+            (s.open && s.tries === s.wins) ||
+            s.streak > s.wins
+          )
+            fail('Invalid progress record.');
+        }
+        return mergeCatalog(b);
+      }
+      let stats = new Map();
+      function index() {
+        stats = new Map(db.stats.map((s) => [s.id, s]));
+      }
+      function save(next) {
+        const data = JSON.stringify(next);
+        try {
+          if (localStorage.getItem(KEY) !== raw) fail('Data changed in another tab. Reload before saving.');
+          localStorage.setItem(KEY, data);
+        } catch (e) {
+          if (e.message.startsWith('Data changed')) throw e;
+          fail('Unable to save. Check browser storage permissions or available space. No changes were made.');
+        }
+        raw = data;
+        db = next;
+        index();
+      }
+      function update(items, edit) {
+        const map = new Map(stats);
+        for (const q of items) {
+          let s = { id: q.id, tries: 0, wins: 0, open: false, streak: 0, marked: false, ...map.get(q.id) };
+          edit(s, q);
+          map.set(q.id, s);
+        }
+        save({ ...db, stats: [...map.values()] });
+      }
+      function record(items) {
+        update(items, (s, q) => {
+          s.tries++;
+          if (run.answers.get(q.id) === q.correct_answer) {
+            s.wins++;
+            if (s.open && ++s.streak === 2) {
+              s.open = false;
+              s.streak = 0;
+            }
+          } else {
+            s.open = true;
+            s.streak = 0;
+          }
+        });
+      }
+      function button(a, label, k = '', style = '', extra = '') {
+        return `<button type="button" data-act="${a}" class="${style}" ${extra}>${k ? icon(k) : ''}${label}</button>`;
+      }
+      function ib(a, k, title) {
+        return button(a, '', k, 'icon', `title="${title}" aria-label="${title}"`);
+      }
+      function header() {
+        document.body.className = signed ? '' : 'login';
+        const dark = document.documentElement.classList.contains('dark');
+        $('nav').innerHTML =
+          (signed ? brand.replace('AAOIFI CPSS Studio', '<span class="brand-copy">AAOIFI CPSS Studio<span class="personal-badge" data-i18n="For Avazbek">For Avazbek</span></span>') : brand) +
+          langSwitch() +
+          '<div class="row tools">' +
+          ib('theme', dark ? 'sun' : 'moon', dark ? 'Light mode' : 'Dark mode') +
+          (signed
+            ? (view === 'quiz'
+                ? ''
+                : button(
+                    'import',
+                    '<span>Import JSON</span>',
+                    'upload',
+                    'primary',
+                    'aria-label="Import JSON" title="Import JSON"',
+                  ) +
+                  button(
+                    'backup',
+                    '<span>Backup / Export</span>',
+                    'download',
+                    '',
+                    'aria-label="Backup / Export" title="Backup / Export"',
+                  )) + ib('logout', 'out', 'Logout')
+            : '') +
+          '</div>';
+      }
+      function login() {
+        query = '';
+        statusFilter = 'all';
+        signed = false;
+        run = null;
+        clearInterval(clock);
+        header();
+        main.innerHTML = `<section class="access"><article>${scene()}<form id="signin" novalidate><div><h1>Welcome back</h1><div class="dedication" data-i18n="Exclusively for Avazbek">Exclusively for Avazbek</div><p class="muted">Discipline today, CPSS certification tomorrow.</p></div>
+ <label>Username<span class="field">${icon('user')}<input name="username" placeholder="Enter your username" required autocomplete="username" autocapitalize="none" spellcheck="false"></span></label>
+ <label>Password<span class="field">${icon('lock')}<input name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">${ib('eye', 'eye', 'Show password')}</span></label>
+ <label class="check"><input name="remember" type="checkbox">Remember session</label>
+ <div class="error" role="alert"></div><button class="primary wide">Sign in ${icon('arrow')}</button></form></article>
+ <footer>${icon('lock')}Your study data stays on this device</footer></section>`;
+        $('#signin').onsubmit = (e) => {
+          e.preventDefault();
+          if (!e.target.checkValidity()) {
+            $('.error').textContent = 'Fill in all required fields.';
+            return;
+          }
+          const f = e.target.elements;
+          if (f.username.value.trim() !== LOGIN || f.password.value !== PASSWORD) {
+            $('.error').textContent = 'Incorrect username or password.';
+            return;
+          }
+          try {
+            (f.remember.checked ? localStorage : sessionStorage).setItem(SESSION, '1');
+          } catch {
+            toast('Session could not be remembered.');
+          }
+          signed = true;
+          home();
+        };
+      }
+      const quotes = [
+        'Consistency beats intensity. Master one standard at a time.',
+        'Every mistake you correct today brings you closer to mastering the Shariah Standards.',
+      ];
+      setInterval(() => {
+        if ($('#quote')) $('#quote').textContent = quotes[(quote = 1 - quote)];
+      }, 14000);
+      function pool(code) {
+        return db.questions.filter(
+          (q) =>
+            !code ||
+            (code === 'mistakes'
+              ? stats.get(q.id)?.open
+              : code === 'marks'
+                ? stats.get(q.id)?.marked
+                : q.standard_code === code),
+        );
+      }
+      function metrics(items) {
+        let solved = 0,
+          tries = 0,
+          wins = 0,
+          open = 0;
+        for (const q of items) {
+          const s = stats.get(q.id);
+          if (s) {
+            solved += +(s.tries > 0);
+            tries += s.tries;
+            wins += s.wins;
+            open += +s.open;
+          }
+        }
+        return { solved, acc: tries ? Math.round((wins / tries) * 100) : 0, open };
+      }
+      function track(n) {
+        return '<div class="track"><div style="width:' + n + '%"></div></div>';
+      }
+      function card(code, name, items) {
+        const m = metrics(items),
+          flag = code === 'SS 62' ? 'Exposure draft' : ['SS 2', 'SS 33'].includes(code) ? 'Superseded' : '';
+        return button(
+          'setup',
+          `<span class="between"><span class="pill">${esc(code || 'General')}</span>${flag ? '<span class="pill gold">' + flag + '</span>' : ''}${icon('arrow')}</span><h3 class="${code ? 'raw' : ''}" data-i18n="${code || 'All Standards / General'}">${esc(name)}</h3><small>${items.length} question${items.length === 1 ? '' : 's'}</small>${track(m.acc)}<span class="between small"><span class="good">${m.acc}% accuracy</span><span class="${m.open ? 'bad' : 'muted'}">${m.open} open mistakes</span></span>`,
+          '',
+          'standard panel',
+          'data-code="' + code + '"',
+        );
+      }
+      function home() {
+        view = 'home';
+        run = null;
+        clearInterval(clock);
+        header();
+        const m = metrics(db.questions);
+        main.innerHTML = `<section class="hero">${scene()}<div class="eyebrow">CPSS • Exam preparation</div><h1>Study dashboard</h1><p id="quote">${quotes[quote]}</p></section>
+ <div class="grid metrics">${[
+   ['Total solved questions', 'check', m.solved],
+   ['Average accuracy', 'target', m.acc + '%'],
+   ['Open mistakes', 'alert', m.open],
+ ]
+   .map(
+     ([title, k, n], i) =>
+       `<div class="panel kpi"><div class="row ${i === 2 ? 'bad' : 'muted'}">${icon(k)}${title}</div><div class="between"><strong>${n}</strong>${i === 2 ? button('setup', 'Review Mistakes', '', '', 'data-code="mistakes"') : ''}</div></div>`,
+   )
+   .join('')}</div>
+ <div class="between"><h2>Shariah Standards</h2><div class="row shortcuts">${button('setup', 'Bookmarks · ' + pool('marks').length, 'mark', '', 'data-code="marks"')}${button('add', 'Add New Standard', 'plus', 'primary')}</div></div>
+ <div class="filters"><input type="search" id="search" placeholder="Search by code or name" aria-label="Search by code or name" autocomplete="off"><select id="status" aria-label="Filter by status"><option value="all">All</option><option value="has">Has Questions</option><option value="empty">Empty</option><option value="mistakes">With Mistakes</option></select></div>
+<small id="matches" aria-live="polite"></small><div id="catalog" class="grid"></div>
+ <small>Solved counts unique questions. Accuracy includes every graded attempt. Export a backup before clearing browser data or moving devices.</small>`;
+        initFilters();
+        window.scrollTo(0, 0);
+      }
+      function openModal(title, body) {
+        modal.innerHTML =
+          '<div class="stack"><div class="between"><h2 id="modalTitle">' +
+          title +
+          '</h2>' +
+          '<div class="row">' +
+          langSwitch() +
+          ib('close', 'close', 'Close') +
+          '</div>' +
+          '</div>' +
+          body +
+          '<div class="error" role="alert"></div></div>';
+        modal.showModal();
+      }
+      function add() {
+        openModal(
+          'Add New Standard',
+          '<form id="add" novalidate><label>Standard code<input required placeholder="SS 63" name="code"></label><label>Standard name<input required placeholder="…" name="title"></label><button class="primary">Add standard</button></form>',
+        );
+        $('#add').onsubmit = (e) => {
+          e.preventDefault();
+          try {
+            if (!e.target.checkValidity()) {
+              $('dialog .error').textContent = 'Fill in all required fields.';
+              return;
+            }
+            const f = e.target.elements,
+              code = f.code.value.trim().toUpperCase(),
+              name = f.title.value.trim();
+            standard(code, name, 'Standard');
+            if (db.standards.some((s) => s.code === code)) fail(code + ' already exists.');
+            save(mergeCatalog({ ...db, standards: [...db.standards, { code, name }] }));
+            modal.close();
+            home();
+            toast(code + ' added');
+            query = code;
+            statusFilter = 'all';
+            initFilters();
+          } catch (err) {
+            $('dialog .error').textContent = err.message;
+          }
+        };
+      }
+      function download(data, name) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+        a.download = 'CPSS-' + name + '-' + new Date().toISOString().slice(0, 10) + '.json';
+        modal.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+      function backup() {
+        openModal(
+          'Backup / Export',
+          `<p class="muted">${db.questions.length} question${db.questions.length === 1 ? '' : 's'} across ${db.standards.length} standards. A full backup includes your bookmarks, accuracy and mistake history.</p>${button('full', 'Download full backup', 'download', 'primary')}${button('questions', 'Export questions only', 'download')}<label>Export one standard<select id="subset">${db.standards.map((s) => '<option data-i18n="' + s.code + '" value="' + s.code + '">' + esc(s.code + ' · ' + displayName(s)) + '</option>').join('')}</select></label>${button('subset', 'Export selected standard', 'download')}${button('restore', 'Restore full backup', 'upload')}`,
+        );
+      }
+      function importer(target = '', restore = false) {
+        const schema = Object.fromEntries(
+          fields.map((f) => [
+            f,
+            f.startsWith('options')
+              ? { A: '', B: '', C: '', D: '' }
+              : f === 'key_terms'
+                ? []
+                : f === 'standard_code'
+                  ? target
+                  : f === 'standard_name'
+                    ? db.standards.find((s) => s.code === target)?.name || ''
+                    : '',
+          ]),
+        );
+        openModal(
+          restore ? 'Restore backup' : 'Import JSON' + (target ? ' · ' + target : ''),
+          `
+ <p class="muted">${restore ? 'Restoring replaces all current questions, standards and progress. Export a backup first.' : 'Paste a question array or choose a JSON file. IDs must be unique. A valid batch is added in full.'}</p>
+ ${target ? '<div><small>Required standard_name</small><br><code class="raw">' + esc(schema.standard_name) + '</code></div>' : ''}<label class="btn pick">Choose JSON file<input id="file" type="file" accept=".json,application/json"></label>
+ <label>JSON data<textarea id="data" rows="6" spellcheck="false" placeholder="${restore ? 'Paste full backup here' : '[ … ]'}"></textarea></label>
+ ${restore ? '<label class="check"><input type="checkbox" id="confirm">Replace my current data</label>' : `<details><summary>Question schema and accepted values</summary><p class="small">Use SS followed by a space and a number. Match existing names exactly. New codes create standards. Difficulty must be O'rtacha, Qiyin or Juda qiyin. Use A, B, C or D for correct_answer. Fill every string.</p><pre>${esc(JSON.stringify([schema], null, 2))}</pre></details>`}
+ ${button('commit', restore ? 'Restore backup' : 'Import questions', 'upload', 'primary wide')}`,
+        );
+        const input = $('#file'),
+          area = $('#data'),
+          commit = $('[data-act=commit]'),
+          error = $('dialog .error');
+        input.onchange = async () => {
+          const file = input.files[0];
+          if (!file) return;
+          area.value = '';
+          error.textContent = '';
+          commit.disabled = area.disabled = input.disabled = true;
+          try {
+            if (!/\.json$/i.test(file.name)) fail('Choose a .json file.');
+            area.value = await file.text();
+          } catch (e) {
+            error.textContent = e.message === 'Choose a .json file.' ? e.message : 'Unable to read the file.';
+          } finally {
+            commit.disabled = area.disabled = input.disabled = false;
+            input.value = '';
+          }
+        };
+        commit.onclick = () => {
+          try {
+            if (!area.value.trim()) fail('Paste JSON or choose a file first.');
+            const parsed = JSON.parse(area.value.trim());
+            if (restore && !$('#confirm').checked) fail('Confirm replacement to restore.');
+            const next = restore ? validateBackup(parsed) : validateQuestions(parsed, db, target);
+            save(mergeCatalog(next));
+            modal.close();
+            if (restore || view !== 'setup') {
+              query = '';
+              statusFilter = 'all';
+              home();
+            } else configure();
+            toast(
+              restore
+                ? 'Backup restored'
+                : parsed.length + (parsed.length === 1 ? ' question added' : ' questions added'),
+            );
+          } catch (e) {
+            error.textContent =
+              e instanceof SyntaxError ? 'Invalid JSON. Check quotes, commas and brackets.' : e.message;
+            error.scrollIntoView({ block: 'nearest' });
+          }
+        };
+      }
+      function choices(key, title, labels, current = setup[key]) {
+        return `<div role="group" aria-label="${title}"><div class="label">${title}</div><div class="choices ${labels.length === 3 ? 'three' : ''}">${labels.map((l, i) => button('choose', esc(l), '', '', `data-key="${key}" data-n="${i}" aria-pressed="${current === i}"`)).join('')}</div></div>`;
+      }
+      function filtered() {
+        return pool(source).filter((q) => !setup.level || levels[setup.level - 1] === q.difficulty);
+      }
+      function configure() {
+        view = 'setup';
+        header();
+        const item = db.standards.find((s) => s.code === source),
+          name = item
+            ? source + ' · ' + displayName(item)
+            : source === 'marks'
+              ? 'Bookmarks'
+              : source === 'mistakes'
+                ? 'Mistake Bank'
+                : 'All Standards / General';
+        const n = filtered().length,
+          total = pool(source).length,
+          size = Math.min(n, [10, 20, Infinity][setup.count]);
+        const special = ['marks', 'mistakes'].includes(source);
+        main.innerHTML = `<div class="narrow stack"><div>${button('home', 'Dashboard', 'back', 'plain')}</div><h1 ${item ? 'class="raw" data-i18n="' + item.code + '"' : ''}>${esc(name)}</h1>
+ ${source === 'mistakes' ? '<p class="muted">Answer a missed question correctly twice in a row to master it. A wrong answer resets the streak.</p>' : ''}
+ <section class="panel stack">
+ ${!total ? `<div class="empty"><h3>${special ? (source === 'marks' ? 'No bookmarks yet' : 'No open mistakes') : 'No questions yet'}</h3><p>${special ? (source === 'marks' ? 'Bookmark questions during a session to revisit them here.' : 'Missed questions will appear here automatically.') : 'Add a bilingual question set to start studying.'}</p>${special ? button('home', 'Explore standards', 'book', 'primary') : button('target', source ? 'Import Questions for this Standard' : 'Import Questions', 'upload', 'primary')}</div>` : ''}
+ ${choices('lang', 'Language', ['English', 'Uzbek', 'Both (ENG + UZB)'])}
+ ${choices('level', 'Difficulty', ['All', 'Medium', 'Hard', 'Advanced CPSS'])}
+ <div>${choices('mode', 'Study mode', ['Practice Mode', 'Exam Mode'])}<small>${setup.mode ? 'Timed • ' + SECONDS_PER_QUESTION + ' seconds per question. Review after submission.' : 'Untimed • See explanations after each answer.'}</small></div>
+ ${choices('count', 'Question count', ['10', '20', 'All Available'])}
+ <div class="between"><span class="muted">${n} available${!n && total ? ' • Try another difficulty.' : ''}</span>${item && total ? button('target', 'Add questions', 'upload', 'plain') : ''}</div>
+ ${button('start', 'Start ' + (setup.mode ? 'exam' : 'practice') + (size ? ' · ' + size + ' question' + (size === 1 ? '' : 's') : ''), 'arrow', 'primary wide', size ? '' : 'disabled')}</section></div>`;
+      }
+      function start() {
+        const items = filtered();
+        if (!items.length) return;
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        items.splice([10, 20, items.length][setup.count]);
+        run = {
+          items,
+          i: 0,
+          answers: new Map(),
+          lang: setup.lang,
+          exam: !!setup.mode,
+          end: Date.now() + items.length * SECONDS_PER_QUESTION * 1000,
+        };
+        view = 'quiz';
+        header();
+        question();
+        if (run.exam) {
+          clock = setInterval(tick, 250);
+          tick();
+        }
+      }
+      function tick() {
+        if (view !== 'quiz' || !run.exam || run.failed) return;
+        const t = Math.max(0, Math.ceil((run.end - Date.now()) / 1000));
+        if ($('#clock')) $('#clock').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+        if (!t) {
+          clearInterval(clock);
+          if (modal.open) modal.close();
+          finish(true);
+        }
+      }
+      function bilingual(q, key, l = '') {
+        return ['en', 'uz']
+          .map((lang, i) => {
+            if (run.lang !== 2 && run.lang !== i) return '';
+            const value = q[key + '_' + lang];
+            return '<span class="copy" lang="' + lang + '">' + esc(l ? value[l] : value) + '</span>';
+          })
+          .join('');
+      }
+      function options(q, reveal) {
+        const a = run.answers.get(q.id);
+        return letters
+          .map((l) =>
+            button(
+              'answer',
+              '<b>' + l + '</b><span>' + bilingual(q, 'options', l) + '</span>',
+              '',
+              'answer ' +
+                (reveal
+                  ? l === q.correct_answer
+                    ? 'right'
+                    : a === l
+                      ? 'wrong'
+                      : ''
+                  : a === l
+                    ? 'selected'
+                    : ''),
+              `data-letter="${l}" aria-pressed="${l === a}" ${reveal ? 'disabled' : ''}`,
+            ),
+          )
+          .join('');
+      }
+      function drawer(q) {
+        const a = run.answers.get(q.id),
+          ok = a === q.correct_answer,
+          s = stats.get(q.id);
+        return `<section class="drawer stack" aria-live="polite"><h3 class="${ok ? 'good' : 'bad'}">${icon(ok ? 'check' : 'alert')} ${!a ? 'Unanswered' : ok ? 'Correct' : 'Incorrect'} · Answer ${q.correct_answer}</h3>
+ ${s?.open ? '<small>Mistake Bank · ' + s.streak + '/2 consecutive correct</small>' : s?.tries > s?.wins ? '<small class="good">Mastered</small>' : ''}
+ <div><strong>Explanation</strong>${bilingual(q, 'explanation')}</div><div class="row"><small>Reference</small><span class="pill raw">${esc(q.reference)}</span></div>
+ ${q.key_terms.length ? '<div class="row"><small>Key terms</small>' + q.key_terms.map((t) => '<span class="pill gold raw">' + esc(t) + '</span>').join('') + '</div>' : ''}</section>`;
+      }
+      function badges(q) {
+        return (
+          '<div class="row"><span class="pill">' +
+          esc(q.standard_code) +
+          '</span><span class="pill gold">' +
+          ['Medium', 'Hard', 'Advanced CPSS'][levels.indexOf(q.difficulty)] +
+          '</span></div>'
+        );
+      }
+      function bookmark(q, i) {
+        return button(
+          'mark',
+          stats.get(q.id)?.marked ? 'Bookmarked' : 'Bookmark',
+          'mark',
+          '',
+          `data-i="${i}" aria-pressed="${!!stats.get(q.id)?.marked}"`,
+        );
+      }
+      function question(scroll = true) {
+        const { items, i, answers, exam, lang } = run,
+          q = items[i],
+          a = answers.get(q.id),
+          show = !exam && !!a,
+          last = i === items.length - 1;
+        main.innerHTML = `<div class="narrow"><div class="between">${button('exit', 'Exit', 'back', 'plain')}<strong>${exam ? 'Exam' : 'Practice'} · Question ${i + 1} of ${items.length}</strong><span id="clock"></span></div>
+ ${track(((i + 1) / items.length) * 100)}<section class="panel stack">${badges(q)}${choices('live', 'Language', langs, lang)}
+ <div class="prompt">${bilingual(q, 'question')}</div><div class="stack" style="gap:10px">${options(q, show)}</div>${show ? drawer(q) : ''}
+ ${exam && i ? button('previous', 'Previous question', 'back', 'plain') : ''}</section>
+ <div class="between dock">${bookmark(q, i)}${button('next', last ? (exam ? 'Submit exam' : 'See results') : 'Next Question', 'arrow', 'primary', a ? '' : 'disabled')}</div></div>`;
+        if (scroll) window.scrollTo(0, 0);
+        if (exam && $('#clock'))
+          $('#clock').textContent =
+            Math.floor(Math.max(0, Math.ceil((run.end - Date.now()) / 1000)) / 60) +
+            ':' +
+            String(Math.max(0, Math.ceil((run.end - Date.now()) / 1000)) % 60).padStart(2, '0');
+      }
+      function finish(timeout = false) {
+        if (view !== 'quiz') return;
+        clearInterval(clock);
+        if (run.exam) {
+          try {
+            record(run.items.filter((q) => run.answers.has(q.id)));
+          } catch (e) {
+            openModal(
+              'Results could not be saved',
+              '<p>' + esc(e.message) + '</p>' + button('retry', 'Retry saving', '', 'primary'),
+            );
+            run.failed = true;
+            return;
+          }
+        }
+        run.failed = false;
+        run.timeout = timeout;
+        view = 'review';
+        header();
+        review();
+        window.scrollTo(0, 0);
+      }
+      function review() {
+        const n = run.items.length,
+          correct = run.items.filter((q) => run.answers.get(q.id) === q.correct_answer).length;
+        main.innerHTML = `<div class="narrow stack"><div>${button('home', 'Dashboard', 'back', 'plain')}</div>
+ <section class="panel stack"><h1>${run.timeout ? 'Time’s up' : 'Session complete'}</h1><h2 class="good">${correct} / ${n} correct · ${Math.round((correct / n) * 100)}%</h2>
+ <p>${run.answers.size - correct} incorrect · ${n - run.answers.size} unanswered</p>
+ ${run.timeout ? '<small>Unanswered questions count toward this score only. Your mistake streaks are unchanged for those questions.</small>' : ''}
+ <div class="row">${button('again', 'Try again', '', 'primary')}${button('setup', 'Review Mistakes', '', '', 'data-code="mistakes"')}</div>
+ ${choices('live', 'Review language', langs, run.lang)}</section>
+ <h2>Answer review</h2>
+ ${run.items.map((q, i) => `<section class="panel stack"><div class="between">${badges(q)}${bookmark(q, i)}</div><div class="prompt">${i + 1}. ${bilingual(q, 'question')}</div><strong>Your answer · ${run.answers.get(q.id) || '—'}</strong>${options(q, true)}${drawer(q)}</section>`).join('')}
+ ${button('home', 'Return to dashboard', 'back', 'primary')}</div>`;
+      }
+      function leave(action) {
+        if (
+          view === 'quiz' &&
+          !confirm(
+            localize(
+              run.exam
+                ? 'Leave the exam? Unsubmitted answers will be lost.'
+                : 'Leave practice? Graded answers are saved.',
+            ),
+          )
+        )
+          return;
+        if (action === 'logout') {
+          try {
+            sessionStorage.removeItem(SESSION);
+            localStorage.removeItem(SESSION);
+          } catch {
+            toast('Unable to clear stored session.');
+          }
+          login();
+        } else home();
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-act]');
+        if (!b || b.disabled) return;
+        const { act, code, key, n, letter, i } = b.dataset;
+        try {
+          if (act === 'ui') {
+            switchUI(b.dataset.lang);
+            return;
+          }
+          if (act === 'clear') {
+            query = '';
+            statusFilter = 'all';
+            initFilters();
+            return;
+          }
+          if (act === 'theme') {
+            const dark = document.documentElement.classList.toggle('dark');
+            header();
+            try {
+              localStorage.setItem(THEME, dark ? 'dark' : 'light');
+            } catch {
+              toast('Theme will apply for this page only.');
+            }
+            return;
+          }
+          if (act === 'eye') {
+            const field = $('[name=password]'),
+              show = field.type === 'password';
+            field.type = show ? 'text' : 'password';
+            b.setAttribute('aria-label', (b.title = show ? 'Hide password' : 'Show password'));
+            b.innerHTML = icon('eye').replace('</svg>', show ? '<path d="M3 3l18 18"/></svg>' : '</svg>');
+            return;
+          }
+          if (!signed) return;
+          if (act === 'close') {
+            modal.close();
+            return;
+          }
+          if (run?.failed && act !== 'retry' && act !== 'exit' && act !== 'logout') {
+            finish(Date.now() >= run.end);
+            return;
+          }
+          if (view === 'quiz' && run.exam && Date.now() >= run.end && !run.failed) {
+            tick();
+            return;
+          }
+          switch (act) {
+            case 'home':
+            case 'exit':
+            case 'logout':
+              leave(act);
+              break;
+            case 'add':
+              add();
+              break;
+            case 'import':
+              importer();
+              break;
+            case 'target':
+              importer(source);
+              break;
+            case 'backup':
+              backup();
+              break;
+            case 'restore':
+              modal.close();
+              importer('', true);
+              break;
+            case 'full':
+              download(db, 'backup');
+              break;
+            case 'questions':
+              download(db.questions, 'questions');
+              break;
+            case 'subset':
+              download(pool($('#subset').value), $('#subset').value.replace(' ', ''));
+              break;
+            case 'setup':
+              source = code;
+              setup = { lang: +(ui === 'uz'), level: 0, mode: 0, count: 0 };
+              configure();
+              window.scrollTo(0, 0);
+              break;
+            case 'choose':
+              if (key === 'live') {
+                run.lang = +n;
+                view === 'review' ? review() : question(false);
+              } else {
+                setup[key] = +n;
+                configure();
+              }
+              $('[data-key="' + key + '"][data-n="' + n + '"]').focus({ preventScroll: true });
+              break;
+            case 'start':
+              start();
+              break;
+            case 'again':
+              if (!filtered().length) {
+                configure();
+                window.scrollTo(0, 0);
+              } else start();
+              break;
+            case 'answer': {
+              if (view !== 'quiz' || run.failed) return;
+              const q = run.items[run.i];
+              if (!run.exam && run.answers.has(q.id)) return;
+              run.answers.set(q.id, letter);
+              if (!run.exam) {
+                try {
+                  record([q]);
+                } catch (err) {
+                  run.answers.delete(q.id);
+                  throw err;
+                }
+              }
+              question(false);
+              if (!run.exam)
+                $('.drawer').scrollIntoView({
+                  behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                  block: 'center',
+                });
+              else $('[data-letter="' + letter + '"]').focus({ preventScroll: true });
+              break;
+            }
+            case 'previous':
+              if (run.i > 0) {
+                run.i--;
+                question();
+              }
+              break;
+            case 'next':
+              if (run.failed) {
+                finish(true);
+                break;
+              }
+              if (!run.answers.has(run.items[run.i].id)) return;
+              if (run.i + 1 === run.items.length) finish();
+              else {
+                run.i++;
+                question();
+              }
+              break;
+            case 'retry':
+              modal.close();
+              finish(Date.now() >= run.end);
+              break;
+            case 'mark': {
+              const q = run.items[+i];
+              update([q], (s) => (s.marked = !s.marked));
+              b.outerHTML = bookmark(q, +i);
+              break;
+            }
+          }
+        } catch (err) {
+          if (modal.open) $('dialog .error').textContent = err.message;
+          else toast(err.message);
+        }
+      });
+      window.addEventListener('beforeunload', (e) => {
+        if (view === 'quiz' && run.exam && run.answers.size) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) tick();
+      });
+      try {
+        document.documentElement.classList.toggle('dark', localStorage.getItem(THEME) === 'dark');
+        raw = localStorage.getItem(KEY);
+        if (raw !== null) {
+          db = validateBackup(JSON.parse(raw));
+          index();
+        }
+        signed = localStorage.getItem(SESSION) === '1' || sessionStorage.getItem(SESSION) === '1';
+        signed ? home() : login();
+      } catch (err) {
+        login();
+        if (raw !== null) {
+          raw = undefined;
+          $('.error').textContent = 'Saved data could not be read. Writes are blocked to protect it.';
+        } else
+          $('.error').textContent =
+            'Browser storage is unavailable. Enable local storage to save study data.';
+      }
+    </script>
+  </body>
+</html>
